@@ -1,6 +1,6 @@
 # SportHorseFace baselines
 
-This directory contains the code and trained classifiers for the six horse facial image classification baselines in the SportHorseFace paper. Each method extracts features from the full image at 224 × 224 pixels and fits a class-weighted linear SVM on the training set. Each file in `models/` contains the trained classifier and its preprocessing steps, including normalization and centering using the training-set mean.
+This repository contains the code and trained classifiers for the six horse facial image classification baselines in the SportHorseFace paper. Each method extracts features from the full image at 224 × 224 pixels and fits a class-weighted linear SVM on the training set. Each file in `models/` contains the trained classifier and its preprocessing steps, including normalization and centering using the training-set mean.
 
 | Method | Model name on the command line | Trained classifier |
 | --- | --- | --- |
@@ -16,7 +16,6 @@ This directory contains the code and trained classifiers for the six horse facia
 After cloning the repository, run these commands from the repository root. The paper's results were reproduced on Linux with Python 3.10 using a CPU. To read HEIC or HEIF images, install libheif with an HEVC decoder on your system. The experiments used libheif 1.17.6 and libde265 1.0.15.
 
 ```bash
-cd SportHorseFace-baselines
 python3.10 -m venv .venv
 source .venv/bin/activate
 python -m pip install -r requirements.txt
