@@ -1,8 +1,8 @@
 # SportHorseFace baselines
 
-复现 SportHorseFace 论文中的六种马面部图像分类基线。六种方法均使用完整的 224 × 224 图像，并仅在训练集上拟合带类别权重的线性 SVM。训练好的分类器保存在 `models/`，每个文件同时包含归一化和训练集中心化参数。
+This directory contains the code and trained classifiers for the six horse facial image classification baselines in the SportHorseFace paper. Each method extracts features from the full image at 224 × 224 pixels and fits a class-weighted linear SVM on the training set. Each file in `models/` contains the trained classifier and its preprocessing steps, including normalization and centering using the training-set mean.
 
-| 方法 | 命令中的模型名 | 已训练的分类器 |
+| Method | Model name on the command line | Trained classifier |
 | --- | --- | --- |
 | HOG | `hog` | `models/hog.joblib` |
 | ResNet-50 | `resnet50` | `models/resnet50.joblib` |
@@ -11,9 +11,9 @@
 | LBP | `lbp` | `models/lbp.joblib` |
 | CLIP ViT-L/14 | `clip` | `models/clip.joblib` |
 
-## 安装
+## Installation
 
-克隆仓库后，从仓库根目录进入本目录。复现环境为 Linux、Python 3.10 和 CPU。HEIC/HEIF 图片需要系统安装带 HEVC 解码器的 libheif。本实验使用 libheif 1.17.6 和 libde265 1.0.15。
+After cloning the repository, run these commands from the repository root. The paper's results were reproduced on Linux with Python 3.10 using a CPU. To read HEIC or HEIF images, install libheif with an HEVC decoder on your system. The experiments used libheif 1.17.6 and libde265 1.0.15.
 
 ```bash
 cd SportHorseFace-baselines
@@ -22,13 +22,13 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
 
-HOG 和 LBP 直接从像素提取特征。其余四种方法首次运行时会下载各自的冻结编码器，校验 SHA-256 后缓存在 `~/.cache/sporthorseface/`。离线运行时，可按 `weights.py` 中的文件名预先放置权重，并用 `--encoders /path/to/encoders` 指定缓存目录。CLIP 同时需要 `pytorch_model.bin` 和 `config.json`。
+HOG and LBP extract features directly from pixels. On first use, each of the other four methods downloads its frozen encoder, verifies its SHA-256 checksum, and caches it in `~/.cache/sporthorseface/`. To run offline, place the encoder files in a local directory using the filenames listed in `weights.py`, then pass `--encoders /path/to/encoders`. CLIP requires both `pytorch_model.bin` and `config.json`.
 
-## 准备外部数据
+## Prepare the dataset
 
-将 `DATA` 指向包含六个类别子文件夹的目录。支持 JPG、JPEG、PNG、HEIC 和 HEIF。类别文件夹可以使用中文名或表中的英文标签。
+Set `DATA` to the directory containing the six class folders. The scripts accept JPG, JPEG, PNG, HEIC, and HEIF images. Each class folder can use either name shown in its row below.
 
-| 中文目录名 | 英文标签 |
+| Chinese folder name | English class label |
 | --- | --- |
 | 一般 | general |
 | 警觉 | alert |
@@ -43,23 +43,23 @@ WORK=/path/to/experiment-output
 python split.py --images "$DATA" --out "$WORK/split.csv"
 ```
 
-## 直接验证和测试已训练的模型
+## Validate and test the trained models
 
 ```bash
 python benchmark.py validate --images "$DATA" --split "$WORK/split.csv"
 python benchmark.py test --images "$DATA" --split "$WORK/split.csv"
 ```
 
-默认评估全部六个模型。以下命令只测试 ResNet-50，并保存每张图的参考标签、预测标签和六个类别的决策分数。
+Both commands evaluate all six models by default. The example below tests ResNet-50 and saves the reference label, predicted label, and six class decision scores for each image.
 
 ```bash
 python benchmark.py test --model resnet50 --images "$DATA" --split "$WORK/split.csv" \
     --predictions "$WORK/resnet50-test.csv"
 ```
 
-## 重新训练并评估
+## Retrain and evaluate the models
 
-以下三条命令共用 `--models-dir`，后两条会读取第一条新拟合的模型。只训练某一种方法时，给三条命令加上相同的 `--model` 参数。默认设备为 CPU，也可用 `--device cuda` 运行深度编码器。
+Use the same `--models-dir` for all three commands so that validation and testing load the classifiers saved during training. To train and evaluate a single method, pass the same `--model` value to each command. The default device is the CPU. Use `--device cuda` to run the deep encoders on a GPU.
 
 ```bash
 python benchmark.py train --images "$DATA" --split "$WORK/split.csv" --models-dir "$WORK/models"
