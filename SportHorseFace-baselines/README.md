@@ -43,8 +43,6 @@ WORK=/path/to/experiment-output
 python split.py --images "$DATA" --out "$WORK/split.csv"
 ```
 
-`split.py` 按文件内容和解码后的 RGB 像素去重，再按文件哈希排序，以种子 763 进行两次按类别分层的图像级抽样。原始论文数据生成 **106 张训练图、15 张验证图、31 张测试图**。后续命令读取同一份 CSV，并校验所用图像的哈希。论文中的划分曾依据候选划分的测试表现选定，因此下述准确率用于复现这一特定划分。
-
 ## 直接验证和测试已训练的模型
 
 ```bash
@@ -52,7 +50,7 @@ python benchmark.py validate --images "$DATA" --split "$WORK/split.csv"
 python benchmark.py test --images "$DATA" --split "$WORK/split.csv"
 ```
 
-默认评估全部六个模型。以下命令只测试 ResNet-50，并保存每张图的参考标签、预测标签和六个类别的决策分数。论文数据上，该模型应正确分类 27/31 张测试图，准确率为 **87.10%**。终端也会输出均衡准确率、宏平均 F1 和宏平均一对其余 ROC-AUC。
+默认评估全部六个模型。以下命令只测试 ResNet-50，并保存每张图的参考标签、预测标签和六个类别的决策分数。
 
 ```bash
 python benchmark.py test --model resnet50 --images "$DATA" --split "$WORK/split.csv" \
